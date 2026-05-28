@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>New Adventure - Register</title>
+  <style>
+    /* ... skopiuj style z login.html ... */
+    :root { --bg-main: #fdfaf5; --accent-frieren: #9bbcc3; --accent-fern: #7e6c91; --accent-stark: #d97706; --text-dark: #4a4a4a; }
+    body { font-family: 'Georgia', serif; background: var(--bg-main); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .auth-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 350px; text-align: center; }
+    h2 { color: var(--accent-fern); font-style: italic; border-bottom: 2px solid var(--accent-frieren); display: inline-block; }
+    .input-group { margin-bottom: 20px; text-align: left; }
+    label { display: block; font-size: 0.9rem; margin-bottom: 8px; color: var(--accent-fern); }
+    input { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 25px; box-sizing: border-box; outline: none; }
+    button { width: 100%; background: var(--accent-fern); color: white; border: none; padding: 15px; border-radius: 25px; cursor: pointer; }
+    .switch-link { margin-top: 20px; font-size: 0.85rem; }
+    #error-box { color: #d97706; font-size: 0.85rem; margin-bottom: 15px; min-height: 1em; }
+  </style>
+</head>
+<body>
+
+<div class="auth-card">
+  <h2>~ Sign the Grimoire ~</h2>
+  <div id="error-box"></div>
+
+  <form id="registerForm">
+    <div class="input-group">
+      <label>Choose Name</label>
+      <input type="text" id="reg-username" required>
+    </div>
+    <div class="input-group">
+      <label>Master Your Spell (Password)</label>
+      <input type="password" id="reg-password" required>
+    </div>
+    <button type="submit">Register</button>
+  </form>
+
+  <div class="switch-link">
+    Already a traveler? <a href="/login.html">Return to Party</a>
+  </div>
+</div>
+
+<script>
+  document.getElementById('registerForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const errorBox = document.getElementById('error-box');
+    errorBox.innerText = "";
+
+    const userData = {
+      username: document.getElementById('reg-username').value,
+      password: document.getElementById('reg-password').value
+    };
+
+    try {
+      const response = await fetch('/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(userData)
+      });
+
+      if (response.ok) {
+        alert("Registration successful! You may now login.");
+        window.location.href = "/login.html";
+      } else {
+        const err = await response.json();
+        // Wyświetla błąd z Twojego serwisu (np. "Password must be at least 12 characters long")
+        errorBox.innerText = err.message || "Registration failed";
+      }
+    } catch (e) {
+      errorBox.innerText = "Connection error. Is the mana flowing?";
+    }
+  };
+</script>
+</body>
+</html>

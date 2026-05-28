@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Frieren & Jazz Chat</title>
+    <style>
+        :root {
+            /* Paleta Frieren: Niebo, Magia, Natura */
+            --bg-main: #fdfaf5; /* Ciepły pergaminowy biały */
+            --sidebar-bg: #e7ecef; /* Chłodny błękit poranka */
+            --accent-frieren: #9bbcc3; /* Magiczny błękit */
+            --accent-fern: #7e6c91; /* Głęboki fiolet sukni Fern */
+            --accent-stark: #d97706; /* Ciepły bursztyn/jesień */
+            --text-dark: #4a4a4a;
+            --bubble-mine: #c7dce1;
+            --bubble-theirs: #ffffff;
+        }
+
+        body {
+            font-family: 'Georgia', serif; /* Bardziej "książkowy", jazzowy styl */
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            background: var(--bg-main);
+            color: var(--text-dark);
+        }
+
+        /* Sidebar */
+        #user-list {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 2px solid #d1d9e0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: inset -5px 0 15px rgba(0,0,0,0.02);
+        }
+
+        h3 {
+            font-style: italic;
+            color: var(--accent-fern);
+            border-bottom: 2px solid var(--accent-frieren);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .user-item {
+            cursor: pointer;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.5);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-item::before { content: '🐾'; font-size: 0.8rem; opacity: 0.5; }
+        .user-item:hover { background: white; transform: translateX(5px); }
+        .user-item.active { background: white; border: 1px solid var(--accent-frieren); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* Chat Area */
+        #chat-area { flex-grow: 1; display: flex; flex-direction: column; position: relative; }
+
+        /* Subtelny kocik w tle czatu */
+        #chat-area::after {
+            content: '🐈';
+            position: absolute; bottom: 80px; right: 20px;
+            font-size: 4rem; opacity: 0.05; pointer-events: none;
+        }
+
+        #chat-header {
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+            font-style: italic;
+            color: var(--accent-fern);
+        }
+
+        #messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-image: radial-gradient(#d1d9e0 0.5px, transparent 0.5px); /* Delikatne kropki jak w nutach */
+            background-size: 20px 20px;
+        }
+
+        /* Dymki */
+        .message-row { display: flex; width: 100%; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .message-row.mine { justify-content: flex-end; }
+        .message-row.theirs { justify-content: flex-start; }
+
+        .bubble {
+            max-width: 60%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .mine .bubble {
+            background: var(--bubble-mine);
+            color: #2c3e50;
+            border-bottom-right-radius: 4px;
+            border: 1px solid #b1cbd1;
+        }
+
+        .theirs .bubble {
+            background: var(--bubble-theirs);
+            color: #2c3e50;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .timestamp {
+            font-size: 0.65rem;
+            margin-top: 5px;
+            color: #888;
+            display: block;
+        }
+
+        /* Input area */
+        .input-container { padding: 25px; background: white; display: flex; gap: 15px; align-items: center; }
+
+        input[type="text"] {
+            flex-grow: 1;
+            border: 2px solid #eee;
+            padding: 12px 20px;
+            border-radius: 25px;
+            outline: none;
+            transition: border 0.3s;
+        }
+        input[type="text"]:focus { border-color: var(--accent-frieren); }
+
+        button {
+            background: var(--accent-fern);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            transition: 0.3s;
+        }
+        button:hover { filter: brightness(1.2); transform: scale(1.05); }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="user-list">
+    <h3>~ Companions ~</h3>
+    <div id="connected-users"></div>
+    <div style="flex-grow: 1;"></div> <button onclick="refreshUsers()" style="background: var(--accent-frieren);">Refresh List</button>
+    <button onclick="logout()" style="background: var(--accent-stark); width: 100%;">Leave Journey</button>
+</div>
+
+<div id="chat-area" class="hidden">
+    <div id="chat-header">Conversation with: <span id="recipient-name" style="font-weight: bold;"></span></div>
+    <div id="messages"></div>
+    <div class="input-container">
+        <input type="text" id="message-input" placeholder="Write a spell..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+
+<script>
+    let stompClient = null;
+    let selectedRecipient = null;
+    let currentUsername = null;
+
+    function connect() {
+        const socket = new SockJS('/ws');
+        stompClient = Stomp.over(socket);
+        stompClient.connect({}, function (frame) {
+            currentUsername = frame.headers['user-name'];
+            stompClient.subscribe('/user/' + currentUsername + '/queue/messages', function (message) {
+                const chatMsg = JSON.parse(message.body);
+                if (selectedRecipient === chatMsg.senderId) {
+                    displayMessage(chatMsg.senderId, chatMsg.content, chatMsg.timestamp);
+                } else {
+                    alert("Message from " + chatMsg.senderId);
+                }
+            });
+            stompClient.subscribe('/topic/public', () => refreshUsers());
+            refreshUsers();
+        });
+    }
+
+    async function refreshUsers() {
+        const response = await fetch('/users');
+        const users = await response.json();
+        const container = document.getElementById('connected-users');
+        container.innerHTML = '';
+        users.forEach(user => {
+            if (user.username !== currentUsername) {
+                const div = document.createElement('div');
+                div.className = 'user-item' + (selectedRecipient === user.username ? ' active' : '');
+                div.innerText = user.username;
+                div.onclick = () => selectUser(user.username);
+                container.appendChild(div);
+            }
+        });
+    }
+
+    async function selectUser(username) {
+        selectedRecipient = username;
+        document.getElementById('recipient-name').innerText = username;
+        document.getElementById('chat-area').classList.remove('hidden');
+        document.getElementById('messages').innerHTML = '';
+        refreshUsers();
+        const response = await fetch(`/messages/${currentUsername}/${selectedRecipient}`);
+        const history = await response.json();
+        history.forEach(msg => displayMessage(msg.senderId, msg.content, msg.timestamp));
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('message-input');
+        if (input.value && stompClient) {
+            const now = new Date();
+            const chatMessage = { recipientId: selectedRecipient, content: input.value, timestamp: now };
+            stompClient.send("/app/chat", {}, JSON.stringify(chatMessage));
+            displayMessage('You', input.value, now);
+            input.value = '';
+        }
+    }
+
+    function displayMessage(sender, text, timestamp) {
+        const container = document.getElementById('messages');
+        const isMine = (sender === 'You' || sender === currentUsername);
+        const row = document.createElement('div');
+        row.className = `message-row ${isMine ? 'mine' : 'theirs'}`;
+
+        const date = new Date(timestamp);
+        const today = new Date();
+
+        // Sprawdzanie czy wiadomość jest z dzisiaj
+        const isToday = date.getDate() === today.getDate() &&
+            date.getMonth() === today.getMonth() &&
+            date.getFullYear() === today.getFullYear();
+
+        const options = { hour: '2-digit', minute: '2-digit' };
+        if (!isToday) {
+            options.day = '2-digit';
+            options.month = 'short';
+        }
+
+        const timeStr = date.toLocaleTimeString('pl-PL', options);
+
+        row.innerHTML = `
+            <div class="bubble">
+                <div style="font-size: 0.7rem; color: var(--accent-fern); margin-bottom: 2px;">${sender}</div>
+                ${text}
+                <span class="timestamp">${timeStr}</span>
+            </div>
+        `;
+        container.appendChild(row);
+        container.scrollTop = container.scrollHeight;
+    }
+    function logout() {
+        if (stompClient && currentUsername) {
+            window.location.href = "/logout";
+        }
+    }
+
+    connect();
+</script>
+</body>
+</html>

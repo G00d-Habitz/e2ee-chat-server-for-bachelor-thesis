@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Journey Begins - Login</title>
+  <style>
+    :root {
+      --bg-main: #fdfaf5;
+      --accent-frieren: #9bbcc3;
+      --accent-fern: #7e6c91;
+      --accent-stark: #d97706;
+      --text-dark: #4a4a4a;
+    }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--bg-main);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-image: radial-gradient(#d1d9e0 0.5px, transparent 0.5px);
+      background-size: 30px 30px;
+    }
+
+    .auth-card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      border: 1px solid #e7ecef;
+      width: 350px;
+      text-align: center;
+    }
+
+    h2 {
+      color: var(--accent-fern);
+      font-style: italic;
+      margin-bottom: 30px;
+      border-bottom: 2px solid var(--accent-frieren);
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: var(--accent-fern);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #eee;
+      border-radius: 25px;
+      box-sizing: border-box;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus { border-color: var(--accent-frieren); }
+
+    button {
+      width: 100%;
+      background: var(--accent-fern);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-family: 'Georgia', serif;
+      font-size: 1rem;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+    .switch-link {
+      margin-top: 20px;
+      font-size: 0.85rem;
+    }
+
+    .switch-link a {
+      color: var(--accent-stark);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .error-msg {
+      color: #c0392b;
+      font-size: 0.8rem;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-card">
+  <h2>~ Continue Journey ~</h2>
+
+  <form action="/login" method="post">
+    <div class="input-group">
+      <label>Traveler Name</label>
+      <input type="text" name="username" required placeholder="Frieren">
+    </div>
+    <div class="input-group">
+      <label>Secret Spell (Password)</label>
+      <input type="password" name="password" required placeholder="••••••••">
+    </div>
+
+    <button type="submit">Gather Party</button>
+  </form>
+
+  <div class="switch-link">
+    New traveler? <a href="/register.html">Begin New Adventure</a>
+  </div>
+</div>
+
+</body>
+</html>
